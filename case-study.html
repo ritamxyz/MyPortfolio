@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" x-data="caseStudyPage()" :class="{ 'dark': dark }" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Project case study by Ritam Das (ritamxyz).">
+  <meta name="author" content="Ritam Das">
+  <meta property="og:title" content="Case Study — ritamxyz">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://ritamxyz.in/case-study.html">
+  <title>Case Study — ritamxyz</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { display: ['PT Sans', 'sans-serif'], body: ['DM Sans', 'sans-serif'] },
+          colors: { accent: '#FF6B2B', 'accent-light': '#FF8F5C' }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { font-family: 'DM Sans', sans-serif; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'PT Sans', sans-serif; }
+    body { transition: background-color .3s, color .3s; }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: .35;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #FF6B2B; border-radius: 99px; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .55s cubic-bezier(.4,0,.2,1), transform .55s cubic-bezier(.4,0,.2,1); will-change: opacity, transform; }
+    .reveal.in { opacity: 1; transform: none; }
+    .d1 { transition-delay: .08s; }
+    .d2 { transition-delay: .16s; }
+    .d3 { transition-delay: .24s; }
+    .nl { position: relative; }
+    .nl::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1.5px; background: currentColor; transition: width .22s cubic-bezier(.4,0,.2,1); }
+    .nl:hover::after { width: 100%; }
+    .shimmer { position: relative; overflow: hidden; }
+    .shimmer::after { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: rgba(255,255,255,.18); transform: skewX(-20deg); transition: left .4s cubic-bezier(.4,0,.2,1); }
+    .shimmer:hover::after { left: 160%; }
+    .pf { overflow: hidden; background: #e4e4e7; }
+    .dark .pf { background: #27272a; }
+    .pf img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .45s cubic-bezier(.4,0,.2,1); }
+    .card-h:hover .pf img { transform: scale(1.04); }
+    .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: #FF6B2B; z-index: 100; transition: width .1s linear; }
+    .stat-card { border-left: 3px solid #FF6B2B; }
+    .card-h { transition: transform .28s cubic-bezier(.4,0,.2,1), border-color .18s; }
+    .card-h:hover { transform: translateY(-4px); }
+    [x-cloak] { display: none !important; }
+  </style>
+</head>
+
+<body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased" x-cloak>
+
+  <div class="progress-bar" :style="`width: ${progress}%`" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Reading progress"></div>
+
+  <header class="fixed top-0.5 left-0 right-0 z-50 transition-all duration-300"
+    :class="scrolled ? 'bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md shadow-sm shadow-black/5' : 'bg-transparent'">
+    <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between" aria-label="Main navigation">
+      <a href="index.html" class="font-display font-bold text-xl tracking-tight z-10">
+        <span class="text-zinc-900 dark:text-white" x-text="siteData.brand.logoFirst"></span><span class="text-accent" x-text="siteData.brand.logoAccent"></span>
+      </a>
+
+      <ul class="hidden md:flex items-center gap-8 text-sm font-medium" role="list">
+        <template x-for="link in visibleNavLinks" :key="link.id">
+          <li>
+            <a :href="resolveNavHref(link.href)"
+              class="nl transition-colors"
+              :class="link.id === 'work' ? 'text-accent font-medium' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'"
+              x-text="link.label"></a>
+          </li>
+        </template>
+      </ul>
+
+      <div class="flex items-center gap-3">
+        <button @click="dark = !dark"
+          class="w-9 h-9 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          :aria-label="dark ? 'Light mode' : 'Dark mode'">
+          <svg x-show="!dark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg x-show="dark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+        </button>
+
+        <a :href="resolveNavHref(siteData.brand.hireButtonHref)"
+          x-show="siteData.brand.hireButtonText"
+          class="hidden md:inline-flex items-center gap-2 shimmer bg-accent text-white text-sm font-medium px-5 py-2 rounded-full hover:bg-accent-light transition-colors">
+          <span x-text="siteData.brand.hireButtonText"></span>
+          <span>→</span>
+        </a>
+
+        <button @click="mobileMenu = !mobileMenu"
+          class="md:hidden w-9 h-9 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-800"
+          :aria-expanded="mobileMenu" aria-label="Toggle menu">
+          <svg x-show="!mobileMenu" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg x-show="mobileMenu" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <div x-show="mobileMenu" x-cloak
+      x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+      x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2"
+      class="md:hidden bg-white dark:bg-zinc-950 border-t border-zinc-100 dark:border-zinc-900">
+      <ul class="flex flex-col px-6 py-4 gap-4 text-sm font-medium" role="list">
+        <template x-for="link in visibleNavLinks" :key="'mob-' + link.id">
+          <li>
+            <a :href="resolveNavHref(link.href)" @click="mobileMenu = false"
+              class="block transition-colors"
+              :class="link.id === 'work' ? 'text-accent font-medium' : 'text-zinc-700 dark:text-zinc-300 hover:text-accent'"
+              x-text="link.label"></a>
+          </li>
+        </template>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <article x-show="project">
+      <header class="pt-32 pb-10 max-w-4xl mx-auto px-6">
+        <a href="projects.html" class="reveal inline-flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400 hover:text-accent transition-colors mb-8">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"/></svg>
+          Back to projects
+        </a>
+
+        <div class="reveal d1 flex flex-wrap items-center gap-2.5 mb-6">
+          <template x-for="(tag, tIdx) in (project?.tags || [])" :key="tIdx">
+            <span class="text-xs px-2.5 py-1 rounded-full"
+              :class="tIdx === 0 ? 'bg-orange-50 dark:bg-zinc-800 text-accent border border-orange-200 dark:border-zinc-700' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'"
+              x-text="tag"></span>
+          </template>
+          <span class="text-xs text-zinc-400 ml-1" x-text="project?.year"></span>
+        </div>
+
+        <h1 class="reveal d1 font-display font-bold text-4xl md:text-5xl lg:text-6xl text-zinc-900 dark:text-white leading-tight mb-6" x-text="project?.title"></h1>
+        <p class="reveal d2 text-xl text-zinc-500 dark:text-zinc-400 leading-relaxed mb-10 max-w-2xl" x-text="project?.description"></p>
+
+        <div class="reveal d3 grid grid-cols-2 md:grid-cols-4 gap-4 py-8 border-t border-b border-zinc-100 dark:border-zinc-900">
+          <div>
+            <p class="text-xs text-zinc-400 uppercase tracking-widest mb-1">Category</p>
+            <p class="font-medium text-zinc-900 dark:text-white text-sm" x-text="project?.categoryLabel || project?.category || 'Web Project'"></p>
+          </div>
+          <div>
+            <p class="text-xs text-zinc-400 uppercase tracking-widest mb-1">Year</p>
+            <p class="font-medium text-zinc-900 dark:text-white text-sm" x-text="project?.year || '2026'"></p>
+          </div>
+          <div>
+            <p class="text-xs text-zinc-400 uppercase tracking-widest mb-1">Live Demo</p>
+            <a x-show="project?.liveUrl" :href="project?.liveUrl" target="_blank" rel="noopener noreferrer" class="font-medium text-accent hover:underline text-sm">Open site ↗</a>
+            <span x-show="!project?.liveUrl" class="text-sm text-zinc-400">—</span>
+          </div>
+          <div>
+            <p class="text-xs text-zinc-400 uppercase tracking-widest mb-1">Source Code</p>
+            <a x-show="project?.repoUrl" :href="project?.repoUrl" target="_blank" rel="noopener noreferrer" class="font-medium text-accent hover:underline text-sm">GitHub ↗</a>
+            <span x-show="!project?.repoUrl" class="text-sm text-zinc-400">—</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="max-w-6xl mx-auto px-6 mb-16">
+        <div class="reveal pf w-full h-72 md:h-[480px] rounded-3xl">
+          <img :src="project?.imageUrl" :alt="project?.imageAlt || project?.title" loading="eager">
+        </div>
+      </div>
+
+      <div class="max-w-3xl mx-auto px-6 pb-20 space-y-6">
+        <div class="reveal stat-card bg-zinc-50 dark:bg-zinc-900 rounded-2xl p-6 pl-7">
+          <h2 class="font-display font-bold text-xl text-zinc-900 dark:text-white mb-2">Overview</h2>
+          <p class="text-zinc-600 dark:text-zinc-400 leading-relaxed" x-text="project?.description"></p>
+        </div>
+
+        <div class="reveal d1 flex flex-wrap gap-3 pt-4">
+          <a x-show="project?.liveUrl" :href="project?.liveUrl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 shimmer bg-accent text-white font-medium text-sm px-6 py-3 rounded-full hover:bg-accent-light transition-colors">
+            Visit Live Site →
+          </a>
+          <a x-show="project?.repoUrl" :href="project?.repoUrl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-medium text-sm px-6 py-3 rounded-full hover:border-accent transition-colors">
+            View Source on GitHub
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <section class="bg-zinc-50 dark:bg-zinc-900/50 py-16" x-show="moreProjects.length > 0">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="reveal flex items-center justify-between mb-8">
+          <h2 class="font-display font-bold text-2xl text-zinc-900 dark:text-white">More projects</h2>
+          <a href="projects.html" class="text-sm font-medium text-accent nl hidden md:block">View all →</a>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <template x-for="(item, idx) in moreProjects" :key="item.id">
+            <article class="reveal card-h group bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-zinc-100 dark:border-zinc-800 hover:border-accent"
+              :class="'d' + ((idx % 3) + 1)">
+              <a :href="'case-study.html?id=' + encodeURIComponent(item.id)" class="block pf w-full h-44">
+                <img :src="item.imageUrl" :alt="item.imageAlt || item.title" loading="lazy">
+              </a>
+              <div class="p-5">
+                <span class="inline-block text-xs bg-orange-50 dark:bg-zinc-800 text-accent border border-orange-200 dark:border-zinc-700 px-2.5 py-1 rounded-full mb-2" x-text="item.categoryLabel || item.category"></span>
+                <a :href="'case-study.html?id=' + encodeURIComponent(item.id)">
+                  <h3 class="font-display font-bold text-base text-zinc-900 dark:text-white mb-2 group-hover:text-accent transition-colors" x-text="item.title"></h3>
+                </a>
+                <a :href="'case-study.html?id=' + encodeURIComponent(item.id)" class="text-sm font-medium text-accent nl">View project →</a>
+              </div>
+            </article>
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24" x-show="siteData.visibility.contact">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="reveal bg-zinc-900 dark:bg-zinc-800 rounded-3xl p-10 md:p-14 text-center relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-64 h-64 bg-accent/20 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
+          <div class="absolute bottom-0 left-0 w-40 h-40 bg-accent/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true"></div>
+          <div class="relative z-10">
+            <p class="text-xs font-medium text-accent tracking-widest uppercase mb-4" x-text="siteData.contact.eyebrow"></p>
+            <h2 class="font-display font-bold text-3xl md:text-4xl text-white mb-4">Want to collaborate?</h2>
+            <p class="text-zinc-400 max-w-md mx-auto mb-8" x-text="siteData.contact.description"></p>
+            <a href="index.html#contact" class="inline-flex items-center gap-2 shimmer bg-accent text-white font-medium px-8 py-3.5 rounded-full hover:bg-accent-light transition-colors">
+              Get in touch →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-zinc-100 dark:border-zinc-900">
+    <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-sm text-zinc-400" x-text="formattedFooterCopyright"></p>
+      <div class="flex items-center gap-4 text-xs text-zinc-500">
+        <span x-text="siteData.brand.footerNote"></span>
+        <a href="admin.html" class="text-zinc-400 hover:text-accent transition-colors">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { defaultPortfolioData } from "./js/defaultData.js";
+    import { loadPortfolioData, readLocalPortfolioData } from "./js/portfolioStore.js";
+
+    window.caseStudyPage = function () {
+      return {
+        dark: false,
+        scrolled: false,
+        mobileMenu: false,
+        progress: 0,
+        projectId: new URLSearchParams(window.location.search).get("id"),
+        siteData: readLocalPortfolioData() || defaultPortfolioData,
+        revealObserver: null,
+
+        get visibleNavLinks() {
+          return (this.siteData.navLinks || []).filter((link) => {
+            if (!link.enabled) return false;
+            if (link.id in (this.siteData.visibility || {})) {
+              return Boolean(this.siteData.visibility[link.id]);
+            }
+            return true;
+          });
+        },
+
+        get project() {
+          const items = this.siteData.work?.items || [];
+          if (!items.length) return null;
+          if (this.projectId) {
+            const match = items.find((item) => item.id === this.projectId);
+            if (match) return match;
+          }
+          return items[0];
+        },
+
+        get moreProjects() {
+          const items = this.siteData.work?.items || [];
+          const currentId = this.project?.id;
+          return items.filter((item) => item.id !== currentId).slice(0, 3);
+        },
+
+        get formattedFooterCopyright() {
+          const template = this.siteData.brand?.footerCopyright || "© {year} Ritam Das (ritamxyz).";
+          return template.replace("{year}", String(new Date().getFullYear()));
+        },
+
+        resolveNavHref(href) {
+          if (!href) return "index.html";
+          return href.startsWith("#") ? `index.html${href}` : href;
+        },
+
+        setupRevealObserver() {
+          if (!this.revealObserver) {
+            this.revealObserver = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("in");
+                  this.revealObserver.unobserve(entry.target);
+                }
+              });
+            }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+          }
+
+          document.querySelectorAll(".reveal:not(.in)").forEach((el) => {
+            this.revealObserver.observe(el);
+          });
+        },
+
+        async init() {
+          this.dark = localStorage.getItem("theme") === "dark" ||
+            (!localStorage.getItem("theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          this.$watch("dark", (v) => localStorage.setItem("theme", v ? "dark" : "light"));
+
+          window.addEventListener("scroll", () => {
+            this.scrolled = window.scrollY > 20;
+            const total = document.body.scrollHeight - window.innerHeight;
+            this.progress = total > 0 ? Math.min(100, Math.round((window.scrollY / total) * 100)) : 0;
+          }, { passive: true });
+
+          this.$nextTick(() => {
+            this.setupRevealObserver();
+            const domWatcher = new MutationObserver(() => {
+              this.setupRevealObserver();
+            });
+            domWatcher.observe(document.querySelector("main"), { childList: true, subtree: true });
+          });
+
+          const result = await loadPortfolioData();
+          if (result && result.data) {
+            this.siteData = result.data;
+            if (this.project?.title) {
+              document.title = `${this.project.title} — ${this.siteData.brand.logoFirst}${this.siteData.brand.logoAccent}`;
+            }
+            this.$nextTick(() => this.setupRevealObserver());
+          }
+        }
+      };
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en" x-data="portfolioApp()" :class="{ 'dark': dark }" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Portfolio of Ritam Das (ritamxyz) — learning full stack web development, C, and Java DSA.">
+  <meta name="author" content="Ritam Das">
+  <meta property="og:title" content="Ritam Das — Web Developer & CSE Student">
+  <meta property="og:description" content="Portfolio of Ritam Das (ritamxyz).">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ritamxyz.in">
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/favicon.png" />
+  <title>Ritam Das — Web Developer &amp; CSE Student</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap"
+    rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { display: ['PT Sans', 'sans-serif'], body: ['DM Sans', 'sans-serif'] },
+          colors: { accent: '#FF6B2B', 'accent-light': '#FF8F5C' }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-family: 'PT Sans', sans-serif;
+    }
+
+    body {
+      transition: background-color .3s, color .3s;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: .35;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #FF6B2B;
+      border-radius: 99px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity .6s cubic-bezier(.4, 0, .2, 1), transform .6s cubic-bezier(.4, 0, .2, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: none;
+    }
+
+    .d1 {
+      transition-delay: .08s;
+    }
+
+    .d2 {
+      transition-delay: .16s;
+    }
+
+    .d3 {
+      transition-delay: .24s;
+    }
+
+    .d4 {
+      transition-delay: .32s;
+    }
+
+    .nl {
+      position: relative;
+    }
+
+    .nl::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1.5px;
+      background: currentColor;
+      transition: width .22s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .nl:hover::after,
+    .nl.on::after {
+      width: 100%;
+    }
+
+    .nl.on {
+      font-weight: 500;
+    }
+
+    .shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: rgba(255, 255, 255, .18);
+      transform: skewX(-20deg);
+      transition: left .4s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .shimmer:hover::after {
+      left: 160%;
+    }
+
+    .pf {
+      overflow: hidden;
+      background: #d4d4d8;
+    }
+
+    .dark .pf {
+      background: #27272a;
+    }
+
+    .pf img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .45s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .card-h:hover .pf img {
+      transform: scale(1.04);
+    }
+
+    .card-h {
+      transition: transform .28s cubic-bezier(.4, 0, .2, 1), border-color .18s, opacity .6s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .card-h:hover {
+      transform: translateY(-4px);
+    }
+
+    .stag {
+      transition: border-color .18s;
+    }
+
+    [x-cloak] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased" x-cloak>
+
+  <header class="fixed inset-x-0 top-0 z-50 transition-all duration-300"
+    :class="scrolled ? 'bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md shadow-sm shadow-black/5' : ''">
+    <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between" aria-label="Main navigation">
+
+      <a href="#hero" class="font-display font-bold text-xl tracking-tight relative z-10">
+        <span class="text-zinc-900 dark:text-white" x-text="siteData.brand.logoFirst"></span><span class="text-accent"
+          x-text="siteData.brand.logoAccent"></span>
+      </a>
+
+      <ul class="hidden md:flex items-center gap-8 text-sm" role="list">
+        <template x-for="link in visibleNavLinks" :key="link.id">
+          <li>
+            <a :href="link.href"
+              class="nl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
+              :class="activeSection === link.id ? 'on !text-zinc-900 dark:!text-white' : ''" x-text="link.label"></a>
+          </li>
+        </template>
+      </ul>
+
+      <div class="flex items-center gap-3">
+        <button @click="dark = !dark"
+          class="w-9 h-9 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+          :aria-label="dark ? 'Light mode' : 'Dark mode'">
+          <svg x-show="!dark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+          <svg x-show="dark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+          </svg>
+        </button>
+
+        <a :href="siteData.brand.hireButtonHref" x-show="siteData.brand.hireButtonText"
+          class="hidden md:inline-flex items-center gap-2 shimmer bg-accent text-white text-sm font-medium px-5 py-2 rounded-full hover:bg-accent-light transition-colors">
+          <span x-text="siteData.brand.hireButtonText"></span>
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+        </a>
+
+        <button @click="mobileMenu = !mobileMenu"
+          class="md:hidden w-9 h-9 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-800"
+          :aria-expanded="mobileMenu" aria-label="Toggle menu">
+          <svg x-show="!mobileMenu" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg x-show="mobileMenu" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div x-show="mobileMenu" x-cloak x-transition:enter="transition ease-out duration-200"
+      x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+      x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0"
+      x-transition:leave-end="opacity-0 -translate-y-2"
+      class="md:hidden bg-white dark:bg-zinc-950 border-t border-zinc-100 dark:border-zinc-900">
+      <ul class="flex flex-col px-6 py-5 gap-4 text-sm font-medium" role="list">
+        <template x-for="link in visibleNavLinks" :key="'mob-' + link.id">
+          <li>
+            <a :href="link.href" @click="mobileMenu = false"
+              class="block text-zinc-700 dark:text-zinc-300 hover:text-accent transition-colors"
+              x-text="link.label"></a>
+          </li>
+        </template>
+        <li class="pt-2 border-t border-zinc-100 dark:border-zinc-900" x-show="siteData.brand.hireButtonText">
+          <a :href="siteData.brand.hireButtonHref" @click="mobileMenu = false"
+            class="inline-flex shimmer bg-accent text-white font-medium text-sm px-5 py-2.5 rounded-full"
+            x-text="siteData.brand.hireButtonText + ' →'"></a>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+
+    <section id="hero" class="relative min-h-screen flex items-center pt-16 overflow-hidden">
+      <div class="absolute top-1/4 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none"
+        aria-hidden="true"></div>
+      <div
+        class="absolute bottom-1/4 left-0 w-64 h-64 bg-zinc-200/50 dark:bg-zinc-800/30 rounded-full blur-3xl pointer-events-none"
+        aria-hidden="true"></div>
+
+      <div class="relative z-10 max-w-6xl mx-auto px-6 py-24 w-full">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+
+          <div>
+            <p class="reveal text-sm font-medium text-accent tracking-widest uppercase mb-4"
+              x-text="siteData.hero.eyebrow"></p>
+            <h1
+              class="reveal d1 font-display font-bold text-5xl md:text-6xl lg:text-7xl leading-[1.05] tracking-tight text-zinc-900 dark:text-white mb-6">
+              <span x-text="siteData.hero.greetingPrefix"></span>
+              <span class="text-accent" x-text="siteData.hero.highlightName"></span>
+            </h1>
+            <p class="reveal d2 text-lg md:text-xl text-zinc-500 dark:text-zinc-400 font-light leading-relaxed max-w-md mb-10"
+              x-text="siteData.hero.subtitle"></p>
+
+            <div class="reveal d3 flex flex-wrap gap-4">
+              <a :href="siteData.hero.primaryCtaHref"
+                class="shimmer inline-flex items-center gap-2 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium px-7 py-3.5 rounded-full hover:bg-zinc-700 dark:hover:bg-zinc-200 transition-colors text-sm">
+                <span x-text="siteData.hero.primaryCtaText"></span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </a>
+              <a :href="siteData.hero.secondaryCtaHref"
+                class="inline-flex items-center gap-2 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-medium px-7 py-3.5 rounded-full hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors text-sm"
+                x-text="siteData.hero.secondaryCtaText"></a>
+            </div>
+
+            <div class="reveal d4 flex flex-wrap gap-8 mt-14 pt-8 border-t border-zinc-100 dark:border-zinc-900"
+              x-show="siteData.hero.stats && siteData.hero.stats.length > 0">
+              <template x-for="(stat, idx) in siteData.hero.stats" :key="idx">
+                <div>
+                  <p class="font-display font-bold text-3xl text-zinc-900 dark:text-white" x-text="stat.value"></p>
+                  <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1" x-text="stat.label"></p>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div class="reveal d2 flex justify-center md:justify-end">
+            <div class="relative w-72 h-72 md:w-80 md:h-80 lg:w-96 lg:h-96">
+              <div class="pf w-full h-full rounded-3xl">
+                <img :src="siteData.hero.imageUrl" :alt="siteData.hero.imageAlt" loading="eager">
+              </div>
+              <div x-show="siteData.hero.badgeText"
+                class="absolute -bottom-4 -left-4 bg-accent text-white font-display font-bold text-sm px-4 py-2.5 rounded-2xl shadow-lg"
+                x-text="siteData.hero.badgeText"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section id="services" x-show="siteData.visibility.services" class="py-24 bg-zinc-50 dark:bg-zinc-900/40">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="mb-14">
+          <p class="reveal text-xs font-medium text-accent tracking-widest uppercase mb-3"
+            x-text="siteData.services.eyebrow"></p>
+          <h2 class="reveal d1 font-display font-bold text-4xl md:text-5xl text-zinc-900 dark:text-white"
+            x-text="siteData.services.heading"></h2>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <template x-for="(srv, sIdx) in siteData.services.items" :key="srv.id">
+            <article class="reveal card-h group rounded-2xl p-8 border hover:border-accent"
+              :class="[srv.darkCard ? 'bg-zinc-900 dark:bg-zinc-800 border-zinc-800 text-white' : 'bg-white dark:bg-zinc-900 border-zinc-100 dark:border-zinc-800', 'd' + ((sIdx % 3) + 1)]">
+              <div class="w-12 h-12 flex items-center justify-center rounded-xl mb-6 transition-colors"
+                :class="srv.darkCard ? 'bg-zinc-800 dark:bg-zinc-700 group-hover:bg-accent/20' : 'bg-orange-50 dark:bg-zinc-800 group-hover:bg-accent/10'">
+                <svg class="w-6 h-6 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>
+              </div>
+              <h3 class="font-display font-bold text-xl mb-3"
+                :class="srv.darkCard ? 'text-white' : 'text-zinc-900 dark:text-white'" x-text="srv.title"></h3>
+              <p class="text-sm leading-relaxed"
+                :class="srv.darkCard ? 'text-zinc-400' : 'text-zinc-500 dark:text-zinc-400'" x-text="srv.description">
+              </p>
+            </article>
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <section id="work" x-show="siteData.visibility.work" class="py-24">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14">
+          <div>
+            <p class="reveal text-xs font-medium text-accent tracking-widest uppercase mb-3"
+              x-text="siteData.work.eyebrow"></p>
+            <h2 class="reveal d1 font-display font-bold text-4xl md:text-5xl text-zinc-900 dark:text-white"
+              x-text="siteData.work.heading"></h2>
+          </div>
+          <a :href="siteData.work.viewAllHref"
+            class="reveal d1 text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-accent transition-colors self-start sm:self-auto nl"
+            x-text="siteData.work.viewAllText"></a>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <template x-for="(proj, idx) in featuredProjects" :key="proj.id">
+            <article
+              class="reveal card-h group rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 hover:border-accent"
+              :class="[idx === 0 && proj.featured ? 'md:row-span-2' : '', 'd' + ((idx % 3) + 1)]">
+              <a :href="'case-study.html?id=' + encodeURIComponent(proj.id)" class="block pf w-full"
+                :class="idx === 0 && proj.featured ? 'h-64 md:h-80' : 'h-48'">
+                <img :src="proj.imageUrl" :alt="proj.imageAlt || proj.title" loading="lazy">
+              </a>
+              <div :class="idx === 0 && proj.featured ? 'p-7' : 'p-6'">
+                <div class="flex flex-wrap gap-2 mb-3">
+                  <template x-for="(tag, tIdx) in proj.tags" :key="tIdx">
+                    <span class="text-xs px-3 py-1 rounded-full"
+                      :class="tIdx === 0 ? 'bg-orange-50 dark:bg-zinc-800 text-accent border border-orange-200 dark:border-zinc-700' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'"
+                      x-text="tag"></span>
+                  </template>
+                </div>
+                <a :href="'case-study.html?id=' + encodeURIComponent(proj.id)">
+                  <h3
+                    class="font-display font-bold text-zinc-900 dark:text-white mb-2 group-hover:text-accent transition-colors"
+                    :class="idx === 0 && proj.featured ? 'text-2xl' : 'text-xl'" x-text="proj.title"></h3>
+                </a>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4" x-text="proj.description"></p>
+                <div class="flex flex-wrap items-center gap-4">
+                  <a :href="'case-study.html?id=' + encodeURIComponent(proj.id)"
+                    class="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-900 dark:text-white nl">View
+                    case study →</a>
+                  <a x-show="proj.liveUrl" :href="proj.liveUrl" target="_blank" rel="noopener noreferrer"
+                    class="text-xs font-medium text-accent hover:underline">Live Demo</a>
+                  <a x-show="proj.repoUrl" :href="proj.repoUrl" target="_blank" rel="noopener noreferrer"
+                    class="text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-accent">GitHub</a>
+                </div>
+              </div>
+            </article>
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <section id="certificates" x-show="siteData.visibility.certificates" class="py-24 bg-zinc-50 dark:bg-zinc-900/40">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <p class="reveal text-xs font-medium text-accent tracking-widest uppercase mb-3"
+              x-text="siteData.certificates.eyebrow"></p>
+            <h2 class="reveal d1 font-display font-bold text-4xl md:text-5xl text-zinc-900 dark:text-white mb-3"
+              x-text="siteData.certificates.heading"></h2>
+            <p class="reveal d2 text-sm text-zinc-500 dark:text-zinc-400 max-w-xl"
+              x-text="siteData.certificates.subtitle"></p>
+          </div>
+          <div class="reveal d2 flex flex-wrap gap-2" x-show="certificateFilters.length > 1">
+            <template x-for="skill in certificateFilters" :key="skill">
+              <button @click="certFilter = skill"
+                :class="certFilter === skill ? 'bg-accent text-white border-accent' : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700 hover:border-accent'"
+                class="text-xs font-medium px-3.5 py-1.5 rounded-full border transition-colors" x-text="skill"></button>
+            </template>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <template x-for="(cert, cIdx) in siteData.certificates.items" :key="cert.id">
+            <article x-show="certMatchesFilter(cert)"
+              class="reveal card-h group bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-zinc-100 dark:border-zinc-800 hover:border-accent flex flex-col"
+              :class="'d' + ((cIdx % 3) + 1)">
+              <button type="button" @click="openCertModal(cert)"
+                class="block relative w-full h-52 overflow-hidden bg-zinc-200 dark:bg-zinc-800 text-left">
+                <template x-if="cert.fileType === 'pdf' && !cert.previewUrl">
+                  <div
+                    class="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-500 dark:text-zinc-400">
+                    <svg class="w-12 h-12 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                      aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                        d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    <span class="text-xs font-medium uppercase tracking-wider">PDF Certificate</span>
+                  </div>
+                </template>
+                <template x-if="cert.previewUrl || cert.fileType !== 'pdf'">
+                  <img :src="cert.previewUrl || cert.fileUrl" :alt="cert.title" loading="lazy"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                </template>
+                <span
+                  class="absolute top-3 right-3 text-[11px] font-medium uppercase px-2.5 py-1 rounded-full bg-zinc-900/80 text-white"
+                  x-text="cert.fileType === 'pdf' ? 'PDF' : 'Image'"></span>
+              </button>
+
+              <div class="p-6 flex flex-col flex-1">
+                <div class="flex items-center justify-between gap-2 text-xs text-zinc-400 mb-2">
+                  <span x-text="cert.issuer"></span>
+                  <span x-text="cert.date"></span>
+                </div>
+                <h3
+                  class="font-display font-bold text-lg text-zinc-900 dark:text-white mb-2 group-hover:text-accent transition-colors"
+                  x-text="cert.title"></h3>
+                <p x-show="cert.description" class="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4"
+                  x-text="cert.description"></p>
+
+                <div class="flex flex-wrap gap-1.5 mb-5" x-show="cert.skills && cert.skills.length > 0">
+                  <template x-for="(skill, sIdx) in cert.skills" :key="sIdx">
+                    <span
+                      class="text-xs bg-orange-50 dark:bg-zinc-800 text-accent border border-orange-200 dark:border-zinc-700 px-2.5 py-0.5 rounded-full"
+                      x-text="skill"></span>
+                  </template>
+                </div>
+
+                <div
+                  class="mt-auto flex items-center justify-between gap-3 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+                  <button type="button" @click="openCertModal(cert)"
+                    class="text-sm font-medium text-zinc-900 dark:text-white nl">Preview →</button>
+                  <a x-show="cert.verifyUrl" :href="cert.verifyUrl" target="_blank" rel="noopener noreferrer"
+                    class="text-xs font-medium text-accent hover:underline">Verify</a>
+                </div>
+              </div>
+            </article>
+          </template>
+        </div>
+
+        <p x-show="!siteData.certificates.items || siteData.certificates.items.length === 0"
+          class="text-sm text-zinc-400 text-center py-12">
+          No certificates added yet.
+        </p>
+      </div>
+    </section>
+
+    <section id="about" x-show="siteData.visibility.about" class="py-24">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="grid md:grid-cols-2 gap-16 items-center">
+
+          <div class="reveal order-2 md:order-1">
+            <div class="pf w-full aspect-square max-w-sm mx-auto rounded-3xl">
+              <img :src="siteData.about.imageUrl" :alt="siteData.about.imageAlt" loading="lazy">
+            </div>
+          </div>
+
+          <div class="order-1 md:order-2">
+            <p class="reveal text-xs font-medium text-accent tracking-widest uppercase mb-3"
+              x-text="siteData.about.eyebrow"></p>
+            <h2
+              class="reveal d1 font-display font-bold text-4xl md:text-5xl text-zinc-900 dark:text-white leading-tight mb-6">
+              <span x-text="siteData.about.headingLine1"></span><br>
+              <span x-text="siteData.about.headingLine2"></span>
+            </h2>
+            <p class="reveal d2 text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4"
+              x-text="siteData.about.paragraph1"></p>
+            <p class="reveal d3 text-zinc-500 dark:text-zinc-400 leading-relaxed mb-8"
+              x-text="siteData.about.paragraph2"></p>
+
+            <div class="reveal d4">
+              <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-widest mb-3"
+                x-text="siteData.about.skillsLabel"></p>
+              <div class="flex flex-wrap gap-2" role="list" aria-label="Skills">
+                <template x-for="(skill, idx) in siteData.about.skills" :key="idx">
+                  <span role="listitem"
+                    class="stag text-sm bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 px-3.5 py-1.5 rounded-full hover:border-accent"
+                    x-text="skill"></span>
+                </template>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section id="reviews" x-show="siteData.visibility.reviews" class="py-24 bg-zinc-50 dark:bg-zinc-900/40">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="mb-14">
+          <p class="reveal text-xs font-medium text-accent tracking-widest uppercase mb-3"
+            x-text="siteData.reviews.eyebrow"></p>
+          <h2 class="reveal d1 font-display font-bold text-4xl md:text-5xl text-zinc-900 dark:text-white"
+            x-text="siteData.reviews.heading"></h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <template x-for="(rev, rIdx) in siteData.reviews.items" :key="rev.id">
+            <blockquote class="reveal rounded-2xl p-7 border"
+              :class="[rev.darkCard ? 'bg-zinc-900 dark:bg-zinc-800 border-zinc-800' : 'bg-white dark:bg-zinc-900 border-zinc-100 dark:border-zinc-800', 'd' + ((rIdx % 3) + 1)]">
+              <p class="text-sm leading-relaxed mb-6 italic"
+                :class="rev.darkCard ? 'text-zinc-400' : 'text-zinc-600 dark:text-zinc-400'" x-text="rev.quote"></p>
+              <footer class="flex items-center gap-3">
+                <div class="pf w-10 h-10 rounded-full shrink-0"><img :src="rev.avatarUrl" :alt="rev.name"
+                    loading="lazy"></div>
+                <div>
+                  <p class="font-medium text-sm" :class="rev.darkCard ? 'text-white' : 'text-zinc-900 dark:text-white'"
+                    x-text="rev.name"></p>
+                  <p class="text-xs text-zinc-500" x-text="rev.role"></p>
+                </div>
+              </footer>
+            </blockquote>
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <section id="blog" x-show="siteData.visibility.blog" class="py-24">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14">
+          <div>
+            <p class="reveal text-xs font-medium text-accent tracking-widest uppercase mb-3"
+              x-text="siteData.blog.eyebrow"></p>
+            <h2 class="reveal d1 font-display font-bold text-4xl md:text-5xl text-zinc-900 dark:text-white"
+              x-text="siteData.blog.heading"></h2>
+          </div>
+          <a :href="siteData.blog.viewAllHref"
+            class="reveal d1 text-sm font-medium text-zinc-500 dark:text-zinc-400 hover:text-accent transition-colors self-start sm:self-auto nl"
+            x-text="siteData.blog.viewAllText"></a>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <template x-for="(post, pIdx) in siteData.blog.items" :key="post.id">
+            <article
+              class="reveal card-h group bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-zinc-100 dark:border-zinc-800 hover:border-accent"
+              :class="'d' + ((pIdx % 3) + 1)">
+              <div class="pf w-full h-44">
+                <img :src="post.imageUrl" :alt="post.title" loading="lazy">
+              </div>
+              <div class="p-6">
+                <div class="flex items-center gap-3 mb-3">
+                  <span
+                    class="text-xs bg-orange-50 dark:bg-zinc-800 text-accent border border-orange-200 dark:border-zinc-700 px-2.5 py-1 rounded-full"
+                    x-text="post.category"></span>
+                  <span class="text-xs text-zinc-400" x-text="post.date"></span>
+                </div>
+                <a :href="'blog-article.html?id=' + encodeURIComponent(post.id)">
+                  <h3
+                    class="font-display font-bold text-lg text-zinc-900 dark:text-white mb-2 group-hover:text-accent transition-colors"
+                    x-text="post.title"></h3>
+                </a>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed mb-4" x-text="post.excerpt"></p>
+                <a :href="'blog-article.html?id=' + encodeURIComponent(post.id)"
+                  class="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-900 dark:text-white nl">Read
+                  more →</a>
+              </div>
+            </article>
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" x-show="siteData.visibility.contact" class="py-24">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="bg-zinc-900 dark:bg-zinc-800 rounded-3xl p-10 md:p-16 relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-64 h-64 bg-accent/20 rounded-full blur-3xl pointer-events-none"
+            aria-hidden="true"></div>
+          <div class="absolute bottom-0 left-0 w-40 h-40 bg-accent/10 rounded-full blur-2xl pointer-events-none"
+            aria-hidden="true"></div>
+
+          <div class="relative z-10 grid md:grid-cols-2 gap-12 items-start">
+
+            <div>
+              <p class="reveal text-xs font-medium text-accent tracking-widest uppercase mb-3"
+                x-text="siteData.contact.eyebrow"></p>
+              <h2 class="reveal d1 font-display font-bold text-4xl md:text-5xl text-white leading-tight mb-5">
+                <span x-text="siteData.contact.headingLine1"></span><br>
+                <span x-text="siteData.contact.headingLine2"></span>
+              </h2>
+              <p class="reveal d2 text-zinc-400 leading-relaxed mb-8" x-text="siteData.contact.description"></p>
+
+              <div class="reveal d3 flex flex-col gap-4">
+                <a :href="'mailto:' + siteData.contact.email"
+                  class="group flex items-center gap-3 text-zinc-400 hover:text-white transition-colors">
+                  <span
+                    class="w-9 h-9 flex items-center justify-center bg-zinc-800 rounded-lg group-hover:bg-accent/20 transition-colors shrink-0">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                  </span>
+                  <span class="text-sm" x-text="siteData.contact.email"></span>
+                </a>
+                <a :href="siteData.contact.linkedinUrl" rel="noopener noreferrer" target="_blank"
+                  class="group flex items-center gap-3 text-zinc-400 hover:text-white transition-colors">
+                  <span
+                    class="w-9 h-9 flex items-center justify-center bg-zinc-800 rounded-lg group-hover:bg-accent/20 transition-colors shrink-0">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                    </svg>
+                  </span>
+                  <span class="text-sm" x-text="siteData.contact.linkedinLabel"></span>
+                </a>
+                <a :href="siteData.contact.githubUrl" rel="noopener noreferrer" target="_blank"
+                  class="group flex items-center gap-3 text-zinc-400 hover:text-white transition-colors">
+                  <span
+                    class="w-9 h-9 flex items-center justify-center bg-zinc-800 rounded-lg group-hover:bg-accent/20 transition-colors shrink-0">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                    </svg>
+                  </span>
+                  <span class="text-sm" x-text="siteData.contact.githubLabel"></span>
+                </a>
+              </div>
+            </div>
+
+            <div class="reveal d2">
+              <form @submit.prevent="submitContactForm()" novalidate>
+                <div class="flex flex-col gap-4">
+                  <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="fname" class="block text-xs font-medium text-zinc-400 mb-1.5"
+                        x-text="siteData.contact.nameLabel"></label>
+                      <input type="text" id="fname" x-model="contactForm.name"
+                        :placeholder="siteData.contact.namePlaceholder" required
+                        class="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-3 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors">
+                    </div>
+                    <div>
+                      <label for="femail" class="block text-xs font-medium text-zinc-400 mb-1.5"
+                        x-text="siteData.contact.emailLabel"></label>
+                      <input type="email" id="femail" x-model="contactForm.email"
+                        :placeholder="siteData.contact.emailPlaceholder" required
+                        class="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-3 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors">
+                    </div>
+                  </div>
+                  <div>
+                    <label for="fsubject" class="block text-xs font-medium text-zinc-400 mb-1.5"
+                      x-text="siteData.contact.subjectLabel"></label>
+                    <input type="text" id="fsubject" x-model="contactForm.subject"
+                      :placeholder="siteData.contact.subjectPlaceholder"
+                      class="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-3 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors">
+                  </div>
+                  <div>
+                    <label for="fmessage" class="block text-xs font-medium text-zinc-400 mb-1.5"
+                      x-text="siteData.contact.messageLabel"></label>
+                    <textarea id="fmessage" x-model="contactForm.message" rows="4"
+                      :placeholder="siteData.contact.messagePlaceholder" required
+                      class="w-full bg-zinc-800 border border-zinc-700 text-white text-sm rounded-xl px-4 py-3 placeholder-zinc-600 focus:outline-none focus:border-accent transition-colors resize-none"></textarea>
+                  </div>
+                  <button type="submit"
+                    class="shimmer w-full bg-accent text-white font-display font-bold text-sm py-3.5 rounded-xl hover:bg-accent-light transition-colors"
+                    x-text="siteData.contact.formSubmitText"></button>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-zinc-100 dark:border-zinc-900">
+    <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-sm text-zinc-400" x-text="formattedFooterCopyright"></p>
+      <div class="flex items-center gap-4 text-xs text-zinc-500">
+        <span x-text="siteData.brand.footerNote"></span>
+        <a href="admin.html" class="text-zinc-400 hover:text-accent transition-colors">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <div x-show="activeCert" x-cloak @keydown.escape.window="activeCert = null"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div @click.away="activeCert = null"
+      class="relative w-full max-w-4xl max-h-[90vh] bg-white dark:bg-zinc-900 rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800 flex flex-col">
+      <div class="flex items-center justify-between gap-4 px-6 py-4 border-b border-zinc-100 dark:border-zinc-800">
+        <div>
+          <h3 class="font-display font-bold text-lg text-zinc-900 dark:text-white" x-text="activeCert?.title"></h3>
+          <p class="text-xs text-zinc-500"
+            x-text="(activeCert?.issuer || '') + (activeCert?.date ? ' · ' + activeCert.date : '')"></p>
+        </div>
+        <button type="button" @click="activeCert = null"
+          class="w-9 h-9 rounded-full border border-zinc-200 dark:border-zinc-700 flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          aria-label="Close modal">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="flex-1 overflow-auto p-4 bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center min-h-[360px]">
+        <template x-if="activeCert && activeCert.fileType === 'pdf'">
+          <iframe :src="activeCert.fileUrl" class="w-full h-[65vh] rounded-xl bg-white"
+            title="Certificate PDF preview"></iframe>
+        </template>
+        <template x-if="activeCert && activeCert.fileType !== 'pdf'">
+          <img :src="activeCert.fileUrl || activeCert.previewUrl" :alt="activeCert.title"
+            class="max-h-[65vh] w-auto rounded-xl object-contain">
+        </template>
+      </div>
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-zinc-100 dark:border-zinc-800">
+        <div class="flex flex-wrap gap-1.5">
+          <template x-for="(skill, idx) in (activeCert?.skills || [])" :key="idx">
+            <span
+              class="text-xs bg-orange-50 dark:bg-zinc-800 text-accent border border-orange-200 dark:border-zinc-700 px-2.5 py-0.5 rounded-full"
+              x-text="skill"></span>
+          </template>
+        </div>
+        <div class="flex items-center gap-3">
+          <a x-show="activeCert?.verifyUrl" :href="activeCert?.verifyUrl" target="_blank" rel="noopener noreferrer"
+            class="text-xs font-medium text-accent hover:underline">Verify Credential</a>
+          <a x-show="activeCert?.fileUrl" :href="activeCert?.fileUrl" target="_blank" rel="noopener noreferrer" download
+            class="text-xs font-medium bg-accent text-white px-4 py-2 rounded-full hover:bg-accent-light transition-colors">Open
+            / Download</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { defaultPortfolioData } from "./js/defaultData.js";
+    import { loadPortfolioData, readLocalPortfolioData } from "./js/portfolioStore.js";
+
+    window.portfolioApp = function () {
+      return {
+        dark: false,
+        mobileMenu: false,
+        scrolled: false,
+        activeSection: "hero",
+        siteData: readLocalPortfolioData() || defaultPortfolioData,
+        certFilter: "All",
+        activeCert: null,
+        contactForm: { name: "", email: "", subject: "", message: "" },
+        revealObserver: null,
+
+        get visibleNavLinks() {
+          return (this.siteData.navLinks || []).filter((link) => {
+            if (!link.enabled) return false;
+            if (link.id in (this.siteData.visibility || {})) {
+              return Boolean(this.siteData.visibility[link.id]);
+            }
+            return true;
+          });
+        },
+
+        get featuredProjects() {
+          return (this.siteData.work?.items || []).slice(0, 3);
+        },
+
+        get certificateFilters() {
+          const set = new Set(["All"]);
+          (this.siteData.certificates?.items || []).forEach((cert) => {
+            (cert.skills || []).forEach((skill) => {
+              if (skill && skill.trim()) set.add(skill.trim());
+            });
+          });
+          return Array.from(set);
+        },
+
+        get formattedFooterCopyright() {
+          const template = this.siteData.brand?.footerCopyright || "© {year} Ritam Das (ritamxyz).";
+          return template.replace("{year}", String(new Date().getFullYear()));
+        },
+
+        certMatchesFilter(cert) {
+          if (this.certFilter === "All") return true;
+          return (cert.skills || []).some((s) => s.trim() === this.certFilter);
+        },
+
+        openCertModal(cert) {
+          this.activeCert = cert;
+        },
+
+        submitContactForm() {
+          const mail = this.siteData.contact?.email || "ritam.xyz.org@gmail.com";
+          const subject = encodeURIComponent(this.contactForm.subject || `Message from ${this.contactForm.name}`);
+          const body = encodeURIComponent(`${this.contactForm.message}\n\nFrom: ${this.contactForm.name} (${this.contactForm.email})`);
+          window.location.href = `mailto:${mail}?subject=${subject}&body=${body}`;
+        },
+
+        applyMeta() {
+          if (this.siteData.meta?.siteTitle) {
+            document.title = this.siteData.meta.siteTitle;
+          }
+          const descTag = document.querySelector('meta[name="description"]');
+          if (descTag && this.siteData.meta?.siteDescription) {
+            descTag.setAttribute("content", this.siteData.meta.siteDescription);
+          }
+        },
+
+        setupRevealObserver() {
+          if (!this.revealObserver) {
+            this.revealObserver = new IntersectionObserver((entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("in");
+                  this.revealObserver.unobserve(entry.target);
+                }
+              });
+            }, { threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
+          }
+
+          document.querySelectorAll(".reveal:not(.in)").forEach((el) => {
+            this.revealObserver.observe(el);
+          });
+        },
+
+        updateSection() {
+          const atBottom = (window.innerHeight + window.scrollY) >= document.body.scrollHeight - 60;
+          if (atBottom && this.siteData.visibility.contact) {
+            this.activeSection = "contact";
+            return;
+          }
+          const ids = ["contact", "blog", "reviews", "about", "certificates", "work", "services", "hero"];
+          for (const id of ids) {
+            const el = document.getElementById(id);
+            if (el && el.offsetParent !== null && window.scrollY >= el.offsetTop - 130) {
+              this.activeSection = id;
+              return;
+            }
+          }
+        },
+
+        async init() {
+          this.dark = localStorage.getItem("theme") === "dark" ||
+            (!localStorage.getItem("theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          this.$watch("dark", (v) => localStorage.setItem("theme", v ? "dark" : "light"));
+
+          window.addEventListener("scroll", () => {
+            this.scrolled = window.scrollY > 20;
+            this.updateSection();
+          }, { passive: true });
+
+          this.$nextTick(() => {
+            this.setupRevealObserver();
+            const domWatcher = new MutationObserver(() => {
+              this.setupRevealObserver();
+            });
+            domWatcher.observe(document.querySelector("main"), { childList: true, subtree: true });
+          });
+
+          this.applyMeta();
+          const result = await loadPortfolioData();
+          if (result && result.data) {
+            this.siteData = result.data;
+            this.applyMeta();
+            this.$nextTick(() => this.setupRevealObserver());
+          }
+        }
+      };
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</body>
+
+</html>

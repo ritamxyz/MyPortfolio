@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en" x-data="adminDashboard()" :class="{ 'dark': dark }" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/favicon.png" />
+  <title>Admin Panel — ritamxyz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap"
+    rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { display: ['PT Sans', 'sans-serif'], body: ['DM Sans', 'sans-serif'] },
+          colors: { accent: '#FF6B2B', 'accent-light': '#FF8F5C' }
+        }
+      }
+    };
+  </script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: 'PT Sans', sans-serif;
+    }
+
+    [x-cloak] {
+      display: none !important;
+    }
+
+    .input-field {
+      width: 100%;
+      border-radius: 0.75rem;
+      border: 1px solid #d4d4d8;
+      background-color: #ffffff;
+      padding: 0.625rem 0.875rem;
+      font-size: 0.875rem;
+      color: #18181b;
+      outline: none;
+      transition: border-color .18s;
+    }
+
+    .dark .input-field {
+      border-color: #3f3f46;
+      background-color: #18181b;
+      color: #f4f4f5;
+    }
+
+    .input-field:focus {
+      border-color: #FF6B2B;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #71717a;
+      margin-bottom: 0.35rem;
+    }
+
+    .dark .field-label {
+      color: #a1a1aa;
+    }
+  </style>
+</head>
+
+<body class="bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased min-h-screen" x-cloak>
+
+  <div x-show="statusMessage" x-transition
+    class="fixed bottom-5 right-5 z-50 px-5 py-3 rounded-2xl text-sm font-medium shadow-lg"
+    :class="statusType === 'error' ? 'bg-red-600 text-white' : 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900'"
+    x-text="statusMessage"></div>
+
+  <div x-show="authChecked && requiresLogin" class="min-h-screen flex items-center justify-center p-6">
+    <div
+      class="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-sm">
+      <div class="mb-6">
+        <a href="index.html" class="font-display font-bold text-2xl tracking-tight">
+          <span class="text-zinc-900 dark:text-white" x-text="siteData.brand.logoFirst"></span><span class="text-accent"
+            x-text="siteData.brand.logoAccent"></span>
+        </a>
+        <h1 class="font-display font-bold text-xl mt-4">Admin Sign In</h1>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Sign in with your Firebase admin account to publish
+          changes live.</p>
+      </div>
+      <form @submit.prevent="handleLogin()" class="space-y-4">
+        <div>
+          <label class="field-label" for="adminEmail">Email</label>
+          <input id="adminEmail" type="email" x-model="loginForm.email" required class="input-field">
+        </div>
+        <div>
+          <label class="field-label" for="adminPassword">Password</label>
+          <input id="adminPassword" type="password" x-model="loginForm.password" required class="input-field">
+        </div>
+        <p x-show="loginError" class="text-xs text-red-500" x-text="loginError"></p>
+        <button type="submit"
+          class="w-full bg-accent hover:bg-accent-light text-white font-display font-bold py-3 rounded-xl text-sm transition-colors">Sign
+          In</button>
+      </form>
+      <a href="index.html" class="block text-center text-xs text-zinc-500 hover:text-accent mt-6">← Back to
+        portfolio</a>
+    </div>
+  </div>
+
+  <div x-show="authChecked && !requiresLogin" class="min-h-screen flex flex-col">
+
+    <header
+      class="sticky top-0 z-40 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <a href="index.html" class="font-display font-bold text-xl tracking-tight">
+            <span x-text="siteData.brand.logoFirst"></span><span class="text-accent"
+              x-text="siteData.brand.logoAccent"></span>
+          </a>
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border"
+            :class="dataSource === 'firebase' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'">
+            <span class="w-1.5 h-1.5 rounded-full"
+              :class="dataSource === 'firebase' ? 'bg-emerald-500' : 'bg-amber-500'"></span>
+            <span x-text="dataSource === 'firebase' ? 'Firebase Live' : 'Local Mode'"></span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button @click="dark = !dark"
+            class="w-9 h-9 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+            :aria-label="dark ? 'Light mode' : 'Dark mode'">
+            <svg x-show="!dark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+            <svg x-show="dark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+            </svg>
+          </button>
+          <a href="index.html" target="_blank"
+            class="hidden sm:inline-flex items-center px-3.5 py-2 text-xs font-medium rounded-full border border-zinc-200 dark:border-zinc-800 hover:border-accent transition-colors">View
+            Site ↗</a>
+          <button @click="saveAll()" :disabled="saving"
+            class="bg-accent hover:bg-accent-light disabled:opacity-60 text-white text-xs sm:text-sm font-medium px-4 sm:px-5 py-2 rounded-full transition-colors">
+            <span x-text="saving ? 'Saving...' : 'Save Changes'"></span>
+          </button>
+          <button x-show="firebaseReady && currentUser" @click="handleLogout()"
+            class="text-xs text-zinc-500 hover:text-red-500 px-2 py-1">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 grid lg:grid-cols-[220px_1fr] gap-8 flex-1">
+
+      <aside class="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0">
+        <template x-for="tab in tabs" :key="tab.id">
+          <button type="button" @click="activeTab = tab.id"
+            class="whitespace-nowrap text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-colors"
+            :class="activeTab === tab.id ? 'bg-accent text-white' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-900'"
+            x-text="tab.label"></button>
+        </template>
+      </aside>
+
+      <main class="space-y-6 min-w-0">
+
+        <section x-show="activeTab === 'sections'" class="space-y-6">
+          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
+            <h2 class="font-display font-bold text-xl mb-1">Show / Hide Sections</h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-5">Turning a section off hides both the section and
+              its navbar link.</p>
+            <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+              <template x-for="secId in ['services', 'work', 'certificates', 'about', 'reviews', 'blog', 'contact']"
+                :key="secId">
+                <button type="button" @click="toggleSectionVisibility(secId)"
+                  class="flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-medium capitalize transition-colors"
+                  :class="siteData.visibility[secId] ? 'border-accent bg-orange-50/60 dark:bg-accent/10 text-zinc-900 dark:text-white' : 'border-zinc-200 dark:border-zinc-800 text-zinc-400'">
+                  <span x-text="secId"></span>
+                  <span class="text-xs px-2 py-0.5 rounded-full"
+                    :class="siteData.visibility[secId] ? 'bg-accent text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'"
+                    x-text="siteData.visibility[secId] ? 'Visible' : 'Hidden'"></span>
+                </button>
+              </template>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+            <h2 class="font-display font-bold text-xl">Branding &amp; SEO Meta</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="field-label">Logo First Part</label>
+                <input type="text" x-model="siteData.brand.logoFirst" class="input-field">
+              </div>
+              <div>
+                <label class="field-label">Logo Accent Part</label>
+                <input type="text" x-model="siteData.brand.logoAccent" class="input-field">
+              </div>
+              <div>
+                <label class="field-label">Header CTA Button Text</label>
+                <input type="text" x-model="siteData.brand.hireButtonText" class="input-field">
+              </div>
+              <div>
+                <label class="field-label">Header CTA Button Link</label>
+                <input type="text" x-model="siteData.brand.hireButtonHref" class="input-field">
+              </div>
+              <div>
+                <label class="field-label">Browser Tab Title</label>
+                <input type="text" x-model="siteData.meta.siteTitle" class="input-field">
+              </div>
+              <div>
+                <label class="field-label">Site URL</label>
+                <input type="text" x-model="siteData.meta.siteUrl" class="input-field">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="field-label">Meta Description</label>
+                <input type="text" x-model="siteData.meta.siteDescription" class="input-field">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="field-label">Footer Copyright ({year} updates automatically)</label>
+                <input type="text" x-model="siteData.brand.footerCopyright" class="input-field">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="field-label">Footer Right Note</label>
+                <input type="text" x-model="siteData.brand.footerNote" class="input-field">
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-3">
+            <h2 class="font-display font-bold text-xl">Navbar Links</h2>
+            <template x-for="link in siteData.navLinks" :key="link.id">
+              <div
+                class="grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-center p-3 rounded-xl border border-zinc-100 dark:border-zinc-800">
+                <input type="text" x-model="link.label" class="input-field" placeholder="Label">
+                <input type="text" x-model="link.href" class="input-field" placeholder="#section">
+                <label class="flex items-center gap-2 text-xs text-zinc-500 cursor-pointer">
+                  <input type="checkbox" x-model="link.enabled" class="accent-orange-500">
+                  <span>Show</span>
+                </label>
+              </div>
+            </template>
+          </div>
+        </section>
+
+        <section x-show="activeTab === 'hero'"
+          class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5">
+          <h2 class="font-display font-bold text-xl">Hero Section</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="field-label">Eyebrow Text</label>
+              <input type="text" x-model="siteData.hero.eyebrow" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Greeting Prefix</label>
+              <input type="text" x-model="siteData.hero.greetingPrefix" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Highlighted Name</label>
+              <input type="text" x-model="siteData.hero.highlightName" class="input-field">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="field-label">Subtitle</label>
+              <textarea rows="3" x-model="siteData.hero.subtitle" class="input-field"></textarea>
+            </div>
+            <div>
+              <label class="field-label">Primary Button Text</label>
+              <input type="text" x-model="siteData.hero.primaryCtaText" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Primary Button Link</label>
+              <input type="text" x-model="siteData.hero.primaryCtaHref" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Secondary Button Text</label>
+              <input type="text" x-model="siteData.hero.secondaryCtaText" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Secondary Button Link</label>
+              <input type="text" x-model="siteData.hero.secondaryCtaHref" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Floating Badge Text</label>
+              <input type="text" x-model="siteData.hero.badgeText" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Hero Image Alt Text</label>
+              <input type="text" x-model="siteData.hero.imageAlt" class="input-field">
+            </div>
+          </div>
+
+          <div
+            class="border-t border-zinc-100 dark:border-zinc-800 pt-5 grid sm:grid-cols-[120px_1fr] gap-4 items-center">
+            <div class="w-28 h-28 rounded-2xl overflow-hidden bg-zinc-200 dark:bg-zinc-800">
+              <img :src="siteData.hero.imageUrl" alt="Hero preview" class="w-full h-full object-cover">
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="field-label">Hero Portrait Image URL</label>
+                <input type="text" x-model="siteData.hero.imageUrl" class="input-field">
+              </div>
+              <div>
+                <label class="field-label">Or Upload Portrait Image</label>
+                <input type="file" accept="image/*"
+                  @change="uploadToTarget($event, siteData.hero, 'imageUrl', 'hero', 'heroImage')"
+                  class="text-xs text-zinc-500">
+                <span x-show="uploadingField === 'heroImage'" class="text-xs text-accent ml-2">Uploading...</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-zinc-100 dark:border-zinc-800 pt-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-bold text-base">Hero Stats</h3>
+              <button type="button" @click="addHeroStat()" class="text-xs font-medium text-accent hover:underline">+ Add
+                Stat</button>
+            </div>
+            <template x-for="(stat, idx) in siteData.hero.stats" :key="idx">
+              <div class="grid grid-cols-[1fr_1fr_auto] gap-3 items-center">
+                <input type="text" x-model="stat.value" class="input-field" placeholder="Value">
+                <input type="text" x-model="stat.label" class="input-field" placeholder="Label">
+                <button type="button" @click="removeHeroStat(idx)" class="text-xs text-red-500 px-2">Delete</button>
+              </div>
+            </template>
+          </div>
+        </section>
+
+        <section x-show="activeTab === 'work'" class="space-y-6">
+          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+            <h2 class="font-display font-bold text-xl">Projects Header</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="field-label">Eyebrow</label>
+                <input type="text" x-model="siteData.work.eyebrow" class="input-field">
+              </div>
+              <div>
+                <label class="field-label">Heading</label>
+                <input type="text" x-model="siteData.work.heading" class="input-field">
+              </div>
+              <div>
+                <label class="field-label">View All Text</label>
+                <input type="text" x-model="siteData.work.viewAllText" class="input-field">
+              </div>
+              <div>
+                <label class="field-label">View All Link</label>
+                <input type="text" x-model="siteData.work.viewAllHref" class="input-field">
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+            <h2 class="font-display font-bold text-xl">Add New Project</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="field-label">Title</label>
+                <input type="text" x-model="newProjectDraft.title" class="input-field" placeholder="Project title">
+              </div>
+              <div>
+                <label class="field-label">Tags (comma separated)</label>
+                <input type="text" x-model="newProjectDraft.tagsText" class="input-field"
+                  placeholder="HTML, CSS, JavaScript">
+              </div>
+              <div>
+                <label class="field-label">Category Key</label>
+                <input type="text" x-model="newProjectDraft.category" class="input-field" placeholder="webapp">
+              </div>
+              <div>
+                <label class="field-label">Year</label>
+                <input type="text" x-model="newProjectDraft.year" class="input-field" placeholder="2026">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="field-label">Description</label>
+                <textarea rows="2" x-model="newProjectDraft.description" class="input-field"></textarea>
+              </div>
+              <div>
+                <label class="field-label">Image URL</label>
+                <input type="text" x-model="newProjectDraft.imageUrl" class="input-field" placeholder="https://...">
+              </div>
+              <div>
+                <label class="field-label">Or Upload Thumbnail</label>
+                <input type="file" accept="image/*"
+                  @change="uploadToTarget($event, newProjectDraft, 'imageUrl', 'projects', 'newProjImg')"
+                  class="text-xs text-zinc-500 mt-1">
+              </div>
+              <div>
+                <label class="field-label">Live Demo URL</label>
+                <input type="text" x-model="newProjectDraft.liveUrl" class="input-field" placeholder="https://...">
+              </div>
+              <div>
+                <label class="field-label">GitHub Repo URL</label>
+                <input type="text" x-model="newProjectDraft.repoUrl" class="input-field">
+              </div>
+            </div>
+            <button type="button" @click="addProject()"
+              class="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-medium px-5 py-2.5 rounded-xl">+
+              Add Project</button>
+          </div>
+
+          <div class="space-y-4">
+            <template x-for="(proj, idx) in siteData.work.items" :key="proj.id">
+              <div
+                class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <img :src="proj.imageUrl" alt=""
+                      class="w-14 h-10 rounded-lg object-cover bg-zinc-200 dark:bg-zinc-800">
+                    <h3 class="font-display font-bold text-base" x-text="proj.title"></h3>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs">
+                    <button type="button" @click="moveItem(siteData.work.items, idx, -1)"
+                      class="px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700">↑</button>
+                    <button type="button" @click="moveItem(siteData.work.items, idx, 1)"
+                      class="px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700">↓</button>
+                    <button type="button" @click="removeItem(siteData.work.items, idx)"
+                      class="text-red-500 px-2 py-1">Delete</button>
+                  </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="field-label">Title</label>
+                    <input type="text" x-model="proj.title" class="input-field">
+                  </div>
+                  <div>
+                    <label class="field-label">Tags (comma separated)</label>
+                    <input type="text" :value="formatCommaList(proj.tags)"
+                      @input="updateArrayFromComma(proj, 'tags', $event.target.value)" class="input-field">
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="field-label">Description</label>
+                    <textarea rows="2" x-model="proj.description" class="input-field"></textarea>
+                  </div>
+                  <div>
+                    <label class="field-label">Image URL</label>
+                    <input type="text" x-model="proj.imageUrl" class="input-field">
+                  </div>
+                  <div>
+                    <label class="field-label">Replace Image</label>
+                    <input type="file" accept="image/*"
+                      @change="uploadToTarget($event, proj, 'imageUrl', 'projects', 'projImg_' + idx)"
+                      class="text-xs text-zinc-500 mt-1">
+                  </div>
+                  <div>
+                    <label class="field-label">Live Demo URL</label>
+                    <input type="text" x-model="proj.liveUrl" class="input-field">
+                  </div>
+                  <div>
+                    <label class="field-label">GitHub Repo URL</label>
+                    <input type="text" x-model="proj.repoUrl" class="input-field">
+                  </div>
+                  <div>
+                    <label class="field-label">Case Study Page Link</label>
+                    <input type="text" x-model="proj.url" class="input-field">
+                  </div>
+                  <div class="flex items-center gap-2 pt-5">
+                    <input type="checkbox" x-model="proj.featured" class="accent-orange-500">
+                    <label class="text-xs text-zinc-500">Featured big card</label>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </section>
+
+        <section x-show="activeTab === 'certificates'" class="space-y-6">
+          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+            <h2 class="font-display font-bold text-xl">Certificates Section Header</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="field-label">Eyebrow</label>
+                <input type="text" x-model="siteData.certificates.eyebrow" class="input-field">
+              </div>
+              <div>
+                <label class="field-label">Heading</label>
+                <input type="text" x-model="siteData.certificates.heading" class="input-field">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="field-label">Subtitle</label>
+                <input type="text" x-model="siteData.certificates.subtitle" class="input-field">
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+            <h2 class="font-display font-bold text-xl">Add Certificate (Image or PDF)</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="field-label">Certificate Title</label>
+                <input type="text" x-model="newCertDraft.title" class="input-field"
+                  placeholder="e.g. Web Development Bootcamp">
+              </div>
+              <div>
+                <label class="field-label">Issuer</label>
+                <input type="text" x-model="newCertDraft.issuer" class="input-field"
+                  placeholder="e.g. Coursera / IIM Lucknow">
+              </div>
+              <div>
+                <label class="field-label">Date</label>
+                <input type="text" x-model="newCertDraft.date" class="input-field" placeholder="Dec 2026">
+              </div>
+              <div>
+                <label class="field-label">Skills Below Card (comma separated)</label>
+                <input type="text" x-model="newCertDraft.skillsText" class="input-field"
+                  placeholder="HTML, CSS, JavaScript">
+              </div>
+              <div>
+                <label class="field-label">File Type</label>
+                <select x-model="newCertDraft.fileType" class="input-field">
+                  <option value="image">Image (JPG / PNG / WebP)</option>
+                  <option value="pdf">PDF Document</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Upload Certificate (Image or PDF)</label>
+                <input type="file" accept="image/*,application/pdf"
+                  @change="uploadCertFile($event, newCertDraft, false)" class="text-xs text-zinc-500 mt-1">
+                <span x-show="uploadingField === 'certFile'" class="text-xs text-accent ml-2">Uploading...</span>
+              </div>
+              <div>
+                <label class="field-label">Certificate File URL</label>
+                <input type="text" x-model="newCertDraft.fileUrl" class="input-field" placeholder="https://...">
+              </div>
+              <div>
+                <label class="field-label">Optional Thumbnail Preview (for PDFs)</label>
+                <input type="file" accept="image/*" @change="uploadCertFile($event, newCertDraft, true)"
+                  class="text-xs text-zinc-500 mt-1">
+              </div>
+              <div>
+                <label class="field-label">Verification Link (optional)</label>
+                <input type="text" x-model="newCertDraft.verifyUrl" class="input-field" placeholder="https://...">
+              </div>
+              <div>
+                <label class="field-label">Short Description</label>
+                <input type="text" x-model="newCertDraft.description" class="input-field"
+                  placeholder="Brief note about this certificate">
+              </div>
+            </div>
+            <button type="button" @click="addCertificate()"
+              class="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-medium px-5 py-2.5 rounded-xl">+
+              Add Certificate</button>
+          </div>
+
+          <div class="space-y-4">
+            <template x-for="(cert, idx) in siteData.certificates.items" :key="cert.id">
+              <div
+                class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span
+                      class="text-[11px] font-medium uppercase px-2 py-0.5 rounded bg-orange-50 dark:bg-zinc-800 text-accent"
+                      x-text="cert.fileType"></span>
+                    <h3 class="font-display font-bold text-base" x-text="cert.title"></h3>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs">
+                    <button type="button" @click="moveItem(siteData.certificates.items, idx, -1)"
+                      class="px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700">↑</button>
+                    <button type="button" @click="moveItem(siteData.certificates.items, idx, 1)"
+                      class="px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700">↓</button>
+                    <button type="button" @click="removeItem(siteData.certificates.items, idx)"
+                      class="text-red-500 px-2 py-1">Delete</button>
+                  </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="field-label">Title</label>
+                    <input type="text" x-model="cert.title" class="input-field">
+                  </div>
+                  <div>
+                    <label class="field-label">Issuer</label>
+                    <input type="text" x-model="cert.issuer" class="input-field">
+                  </div>
+                  <div>
+                    <label class="field-label">Date</label>
+                    <input type="text" x-model="cert.date" class="input-field">
+                  </div>
+                  <div>
+                    <label class="field-label">Skills (comma separated)</label>
+                    <input type="text" :value="formatCommaList(cert.skills)"
+                      @input="updateArrayFromComma(cert, 'skills', $event.target.value)" class="input-field">
+                  </div>
+                  <div>
+                    <label class="field-label">File URL</label>
+                    <input type="text" x-model="cert.fileUrl" class="input-field">
+                  </div>
+                  <div>
+                    <label class="field-label">Replace File (Image / PDF)</label>
+                    <input type="file" accept="image/*,application/pdf" @change="uploadCertFile($event, cert, false)"
+                      class="text-xs text-zinc-500 mt-1">
+                  </div>
+                  <div>
+                    <label class="field-label">Preview Image URL</label>
+                    <input type="text" x-model="cert.previewUrl" class="input-field">
+                  </div>
+                  <div>
+                    <label class="field-label">Verification URL</label>
+                    <input type="text" x-model="cert.verifyUrl" class="input-field">
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="field-label">Description</label>
+                    <input type="text" x-model="cert.description" class="input-field">
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </section>
+
+        <section x-show="activeTab === 'about'"
+          class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5">
+          <h2 class="font-display font-bold text-xl">About &amp; Skills</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label">Eyebrow</label>
+              <input type="text" x-model="siteData.about.eyebrow" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Skills Label</label>
+              <input type="text" x-model="siteData.about.skillsLabel" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Heading Line 1</label>
+              <input type="text" x-model="siteData.about.headingLine1" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Heading Line 2</label>
+              <input type="text" x-model="siteData.about.headingLine2" class="input-field">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="field-label">Paragraph 1</label>
+              <textarea rows="3" x-model="siteData.about.paragraph1" class="input-field"></textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="field-label">Paragraph 2</label>
+              <textarea rows="3" x-model="siteData.about.paragraph2" class="input-field"></textarea>
+            </div>
+          </div>
+
+          <div
+            class="border-t border-zinc-100 dark:border-zinc-800 pt-5 grid sm:grid-cols-[120px_1fr] gap-4 items-center">
+            <div class="w-28 h-28 rounded-2xl overflow-hidden bg-zinc-200 dark:bg-zinc-800">
+              <img :src="siteData.about.imageUrl" alt="About preview" class="w-full h-full object-cover">
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="field-label">About Photo URL</label>
+                <input type="text" x-model="siteData.about.imageUrl" class="input-field">
+              </div>
+              <div>
+                <label class="field-label">Or Upload About Photo</label>
+                <input type="file" accept="image/*"
+                  @change="uploadToTarget($event, siteData.about, 'imageUrl', 'about', 'aboutImage')"
+                  class="text-xs text-zinc-500">
+                <span x-show="uploadingField === 'aboutImage'" class="text-xs text-accent ml-2">Uploading...</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-zinc-100 dark:border-zinc-800 pt-5 space-y-3">
+            <h3 class="font-display font-bold text-base">Skills List</h3>
+            <div class="flex gap-2">
+              <input type="text" x-model="newSkillText" @keydown.enter.prevent="addSkill()" class="input-field max-w-xs"
+                placeholder="Add a skill">
+              <button type="button" @click="addSkill()"
+                class="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-medium px-4 rounded-xl">Add</button>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <template x-for="(skill, idx) in siteData.about.skills" :key="idx">
+                <span
+                  class="inline-flex items-center gap-2 text-sm bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded-full">
+                  <span x-text="skill"></span>
+                  <button type="button" @click="removeSkill(idx)" class="text-zinc-400 hover:text-red-500">×</button>
+                </span>
+              </template>
+            </div>
+          </div>
+        </section>
+
+        <section x-show="activeTab === 'services'"
+          class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5">
+          <h2 class="font-display font-bold text-xl">Services</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label">Eyebrow</label>
+              <input type="text" x-model="siteData.services.eyebrow" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Heading</label>
+              <input type="text" x-model="siteData.services.heading" class="input-field">
+            </div>
+          </div>
+          <div class="border-t border-zinc-100 dark:border-zinc-800 pt-4 space-y-3">
+            <input type="text" x-model="newServiceDraft.title" class="input-field" placeholder="New service title">
+            <textarea rows="2" x-model="newServiceDraft.description" class="input-field"
+              placeholder="Service description"></textarea>
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-2 text-xs text-zinc-500">
+                <input type="checkbox" x-model="newServiceDraft.darkCard" class="accent-orange-500">
+                Dark card style
+              </label>
+              <button type="button" @click="addService()"
+                class="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-medium px-4 py-2 rounded-xl">+
+                Add Service</button>
+            </div>
+          </div>
+          <div class="space-y-3 pt-2">
+            <template x-for="(srv, idx) in siteData.services.items" :key="srv.id">
+              <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-2">
+                <div class="flex items-center justify-between">
+                  <input type="text" x-model="srv.title" class="input-field max-w-sm font-medium">
+                  <button type="button" @click="removeItem(siteData.services.items, idx)"
+                    class="text-xs text-red-500">Delete</button>
+                </div>
+                <textarea rows="2" x-model="srv.description" class="input-field"></textarea>
+              </div>
+            </template>
+          </div>
+        </section>
+
+        <section x-show="activeTab === 'reviews'"
+          class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5">
+          <h2 class="font-display font-bold text-xl">Reviews</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label">Eyebrow</label>
+              <input type="text" x-model="siteData.reviews.eyebrow" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Heading</label>
+              <input type="text" x-model="siteData.reviews.heading" class="input-field">
+            </div>
+          </div>
+          <div class="border-t border-zinc-100 dark:border-zinc-800 pt-4 space-y-3">
+            <div class="grid sm:grid-cols-2 gap-3">
+              <input type="text" x-model="newReviewDraft.name" class="input-field" placeholder="Person name">
+              <input type="text" x-model="newReviewDraft.role" class="input-field" placeholder="Role / Company">
+            </div>
+            <textarea rows="2" x-model="newReviewDraft.quote" class="input-field" placeholder="Review quote"></textarea>
+            <div class="grid sm:grid-cols-2 gap-3 items-center">
+              <input type="text" x-model="newReviewDraft.avatarUrl" class="input-field" placeholder="Avatar URL">
+              <input type="file" accept="image/*"
+                @change="uploadToTarget($event, newReviewDraft, 'avatarUrl', 'reviews', 'newRevAvatar')"
+                class="text-xs text-zinc-500">
+            </div>
+            <button type="button" @click="addReview()"
+              class="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-medium px-4 py-2 rounded-xl">+
+              Add Review</button>
+          </div>
+          <div class="space-y-3 pt-2">
+            <template x-for="(rev, idx) in siteData.reviews.items" :key="rev.id">
+              <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-medium text-sm" x-text="rev.name"></span>
+                  <button type="button" @click="removeItem(siteData.reviews.items, idx)"
+                    class="text-xs text-red-500">Delete</button>
+                </div>
+                <textarea rows="2" x-model="rev.quote" class="input-field"></textarea>
+              </div>
+            </template>
+          </div>
+        </section>
+
+        <section x-show="activeTab === 'blog'"
+          class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5">
+          <h2 class="font-display font-bold text-xl">Blog</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label">Eyebrow</label>
+              <input type="text" x-model="siteData.blog.eyebrow" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Heading</label>
+              <input type="text" x-model="siteData.blog.heading" class="input-field">
+            </div>
+          </div>
+          <div class="border-t border-zinc-100 dark:border-zinc-800 pt-4 space-y-3">
+            <div class="grid sm:grid-cols-3 gap-3">
+              <input type="text" x-model="newBlogDraft.title" class="input-field sm:col-span-2"
+                placeholder="Post title">
+              <input type="text" x-model="newBlogDraft.category" class="input-field" placeholder="Category">
+            </div>
+            <textarea rows="2" x-model="newBlogDraft.excerpt" class="input-field"
+              placeholder="Short excerpt"></textarea>
+            <div class="grid sm:grid-cols-2 gap-3 items-center">
+              <input type="text" x-model="newBlogDraft.imageUrl" class="input-field" placeholder="Cover image URL">
+              <input type="file" accept="image/*"
+                @change="uploadToTarget($event, newBlogDraft, 'imageUrl', 'blog', 'newBlogImg')"
+                class="text-xs text-zinc-500">
+            </div>
+            <button type="button" @click="addBlogPost()"
+              class="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-medium px-4 py-2 rounded-xl">+
+              Add Post</button>
+          </div>
+          <div class="space-y-3 pt-2">
+            <template x-for="(post, idx) in siteData.blog.items" :key="post.id">
+              <div
+                class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+                <input type="text" x-model="post.title" class="input-field">
+                <button type="button" @click="removeItem(siteData.blog.items, idx)"
+                  class="text-xs text-red-500">Delete</button>
+              </div>
+            </template>
+          </div>
+        </section>
+
+        <section x-show="activeTab === 'contact'"
+          class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+          <h2 class="font-display font-bold text-xl">Contact Section</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="field-label">Eyebrow</label>
+              <input type="text" x-model="siteData.contact.eyebrow" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Submit Button Text</label>
+              <input type="text" x-model="siteData.contact.formSubmitText" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Heading Line 1</label>
+              <input type="text" x-model="siteData.contact.headingLine1" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">Heading Line 2</label>
+              <input type="text" x-model="siteData.contact.headingLine2" class="input-field">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="field-label">Description</label>
+              <textarea rows="2" x-model="siteData.contact.description" class="input-field"></textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="field-label">Email Address</label>
+              <input type="email" x-model="siteData.contact.email" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">LinkedIn Label</label>
+              <input type="text" x-model="siteData.contact.linkedinLabel" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">LinkedIn URL</label>
+              <input type="text" x-model="siteData.contact.linkedinUrl" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">GitHub Label</label>
+              <input type="text" x-model="siteData.contact.githubLabel" class="input-field">
+            </div>
+            <div>
+              <label class="field-label">GitHub URL</label>
+              <input type="text" x-model="siteData.contact.githubUrl" class="input-field">
+            </div>
+          </div>
+        </section>
+
+        <section x-show="activeTab === 'backup'"
+          class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-6">
+          <div>
+            <h2 class="font-display font-bold text-xl">Backup &amp; Restore</h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Export your entire portfolio content as a JSON
+              file, restore from a backup, or reset to defaults.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button type="button" @click="exportBackup()"
+              class="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-medium px-5 py-2.5 rounded-xl">Export
+              JSON Backup</button>
+            <label
+              class="cursor-pointer border border-zinc-300 dark:border-zinc-700 text-sm font-medium px-5 py-2.5 rounded-xl hover:border-accent transition-colors">
+              Import JSON Backup
+              <input type="file" accept="application/json" @change="importBackup($event)" class="hidden">
+            </label>
+            <button type="button" @click="handleReset()"
+              class="border border-red-500/40 text-red-500 text-sm font-medium px-5 py-2.5 rounded-xl hover:bg-red-500/10 transition-colors">Reset
+              to Default</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="./js/adminApp.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</body>
+
+</html>
